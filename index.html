@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf9f7;
+    --fg: #1a1916;
+    --fg-muted: #8a8880;
+    --border: #e8e5e0;
+    --accent: #1a1916;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 16px;
+    --transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 820px;
+    animation: fadeUp 0.5s var(--transition) both;
+  }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── INTRO ── */
+  .intro { text-align: center; }
+  .intro h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .intro h1 em { font-style: italic; color: var(--fg-muted); }
+  .intro p {
+    font-size: 1.05rem;
+    color: var(--fg-muted);
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+    max-width: 380px;
+    line-height: 1.6;
+  }
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 36px;
+    background: var(--fg);
+    color: var(--bg);
+    border: none;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .btn-start:hover { opacity: 0.85; transform: scale(1.02); }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    width: 100%;
+    max-width: 820px;
+    margin-bottom: 2.5rem;
+  }
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--fg);
+    border-radius: 2px;
+    transition: width 0.5s var(--transition);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── QUESTION ── */
+  .question-screen { gap: 0; }
+  .question-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .question-header h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .question-header span {
+    font-style: italic;
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    font-family: var(--serif);
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .choice {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    background: white;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice:hover { border-color: var(--fg); transform: translateY(-2px); }
+  .choice:hover .choice-overlay { opacity: 1; }
+
+  .choice-img-wrap {
+    width: 100%;
+    padding-top: 65%;
+    position: relative;
+    overflow: hidden;
+    background: #f0ede8;
+  }
+  .choice-img-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s var(--transition);
+    display: block;
+  }
+  .choice:hover .choice-img-wrap img { transform: scale(1.04); }
+
+  .choice-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(26,25,22,0.18);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .choice-overlay span {
+    background: white;
+    color: var(--fg);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 100px;
+    letter-spacing: 0.04em;
+  }
+
+  .choice-label {
+    padding: 14px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .choice-label strong {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .choice-label small {
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    font-weight: 300;
+  }
+
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--fg-muted);
+    font-size: 0.9rem;
+    padding: 0 4px;
+    align-self: center;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .choices-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ── RESULT / FINAL ── */
+  .final-screen { align-items: center; text-align: center; gap: 0; }
+
+  .feedback-card {
+    position: relative;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2.5rem 2rem;
+    max-width: 480px;
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  .avatar-wrap {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--bg);
+    background: #e0ddd8;
+  }
+  .avatar-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .final-message {
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--fg);
+    margin-bottom: 1.5rem;
+  }
+
+  .choices-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 4px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+  }
+
+  .final-byline {
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+    font-weight: 300;
+  }
+
+  .btn-restart {
+    margin-top: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 28px;
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .btn-restart:hover { border-color: var(--fg); transform: scale(1.02); }
+
+  /* img loading shimmer */
+  .img-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #f0ede8 25%, #e8e5e0 50%, #f0ede8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (max-width: 540px) {
+    .choices { gap: 10px; }
+    .feedback-card { padding: 2rem 1.5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="intro">
+    <h1>What kind of<br><em>soul</em> are you?</h1>
+    <p>Ten choices. No right answer. Just you.</p>
+    <button class="btn-start" onclick="startJourney()">Begin &rarr;</button>
+  </div>
+</div>
+
+<!-- QUESTION -->
+<div class="screen" id="screen-question">
+  <div class="progress-bar">
+    <div class="progress-label">
+      <span id="q-label">Question 1 of 10</span>
+      <span id="q-theme"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="question-header">
+    <h2 id="q-heading">If you had to choose…</h2>
+    <span id="q-subtext"></span>
+  </div>
+  <div class="choices-wrap">
+    <div class="choices" id="choices-grid"></div>
+    <div class="vs-divider">vs</div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen" id="screen-final">
+  <div class="final-screen">
+    <div class="feedback-card" id="feedback-card">
+      <div class="avatar-wrap">
+        <img id="avatar-img" src="data:image/jpeg;base64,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" alt="Your journey avatar" />
+      </div>
+      <!-- CUSTOMIZE YOUR MESSAGE BELOW -->
+      <p class="final-message" id="final-message">
+        "But all of my choices lead to you...."
+      </p>
+      <div class="choices-summary" id="choices-summary"></div>
+      <p class="final-byline">your journey &middot; <span id="final-date"></span></p>
+    </div>
+    <button class="btn-restart" onclick="restart()">&#8635; Try again</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    theme: "Nature",
+    heading: "Where does your heart rest?",
+    a: { label: "Mountain", sub: "stillness & altitude", keyword: "mountain landscape snowy peaks" },
+    b: { label: "Beach",    sub: "salt & endless horizon", keyword: "tropical beach ocean waves" }
+  },
+  {
+    theme: "Light",
+    heading: "When do you truly come alive?",
+    a: { label: "Dawn",  sub: "quiet beginnings", keyword: "sunrise golden hour morning sky" },
+    b: { label: "Dusk",  sub: "soft endings", keyword: "sunset dusk purple sky evening" }
+  },
+  {
+    theme: "Pace",
+    heading: "How do you like to move through life?",
+    a: { label: "Bicycle", sub: "slow, in the details", keyword: "bicycle road countryside cycling" },
+    b: { label: "Motorcycle", sub: "fast, in the wind", keyword: "motorcycle open road speed" }
+  },
+  {
+    theme: "Space",
+    heading: "Where do you breathe best?",
+    a: { label: "Forest", sub: "hidden & deep", keyword: "dense forest trees fog sunlight" },
+    b: { label: "Desert", sub: "open & exposed", keyword: "desert dunes sand landscape" }
+  },
+  {
+    theme: "Time",
+    heading: "What feels more like home?",
+    a: { label: "Old cities", sub: "history underfoot", keyword: "old cobblestone european city street" },
+    b: { label: "New cities", sub: "glass & ambition", keyword: "modern city skyline skyscraper night" }
+  },
+  {
+    theme: "Shelter",
+    heading: "Where would you sleep tonight?",
+    a: { label: "Cabin", sub: "wood, fire & solitude", keyword: "cozy wooden cabin snow winter" },
+    b: { label: "Tent",  sub: "under the stars", keyword: "camping tent stars milky way" }
+  },
+  {
+    theme: "Element",
+    heading: "Which calls to you?",
+    a: { label: "Rain",  sub: "rhythm & renewal", keyword: "rain window drops moody" },
+    b: { label: "Sun",   sub: "warmth & clarity", keyword: "golden sunlight field warm summer" }
+  },
+  {
+    theme: "Energy",
+    heading: "Where does your energy come from?",
+    a: { label: "Crowd",    sub: "sparked by others", keyword: "crowd festival concert people energy" },
+    b: { label: "Solitude", sub: "recharged in quiet", keyword: "solitude alone nature peaceful person" }
+  },
+  {
+    theme: "Water",
+    heading: "Which speaks to you more?",
+    a: { label: "River",  sub: "always moving forward", keyword: "river flowing rocks nature stream" },
+    b: { label: "Lake",   sub: "still & reflecting", keyword: "calm lake reflection mountains" }
+  },
+  {
+    theme: "Season",
+    heading: "Which season is your soul?",
+    a: { label: "Winter", sub: "quiet & stripped bare", keyword: "winter snow forest bare trees" },
+    b: { label: "Summer", sub: "abundant & alive", keyword: "summer meadow flowers sunshine warm" }
+  }
+];
+
+// ─── REPLACE THIS WITH YOUR OWN KEY FROM unsplash.com/oauth/applications ───
+const UNSPLASH_ACCESS_KEY = 'udTbW3MxGqU39Rpr5qPz6h6h3slIiH4GWGlG7A0loPc';
+
+let current = 0;
+let picks = [];
+
+async function fetchUnsplashUrl(keyword) {
+  try {
+    const res = await fetch(
+      `https://api.unsplash.com/photos/random?query=${encodeURIComponent(keyword)}&orientation=landscape&content_filter=high`,
+      { headers: { 'Authorization': `Client-ID ${UNSPLASH_ACCESS_KEY}` } }
+    );
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    return data.urls.regular;
+  } catch (e) {
+    return null;
+  }
+}
+
+function startJourney() {
+  current = 0;
+  picks = [];
+  showQuestion(current);
+}
+
+async function showQuestion(idx) {
+  switchScreen('screen-question');
+  const q = QUESTIONS[idx];
+  document.getElementById('q-label').textContent = `Question ${idx + 1} of ${QUESTIONS.length}`;
+  document.getElementById('q-theme').textContent = q.theme.toUpperCase();
+  document.getElementById('q-heading').textContent = q.heading;
+  document.getElementById('progress-fill').style.width = `${(idx / QUESTIONS.length) * 100}%`;
+
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = '';
+
+  await Promise.all([q.a, q.b].map(async (opt, i) => {
+    const card = document.createElement('div');
+    card.className = 'choice';
+    card.onclick = () => pick(i === 0 ? 'a' : 'b', opt.label);
+
+    card.innerHTML = `
+      <div class="choice-img-wrap">
+        <div class="img-shimmer" id="shimmer-${idx}-${i}"></div>
+        <img id="img-${idx}-${i}" alt="${opt.label}" style="opacity:0;transition:opacity 0.4s ease" />
+        <div class="choice-overlay"><span>Choose this</span></div>
+      </div>
+      <div class="choice-label">
+        <strong>${opt.label}</strong>
+        <small>${opt.sub}</small>
+      </div>`;
+    grid.appendChild(card);
+
+    const url = await fetchUnsplashUrl(opt.keyword);
+    const imgEl = document.getElementById(`img-${idx}-${i}`);
+    const shimmer = document.getElementById(`shimmer-${idx}-${i}`);
+    if (imgEl) {
+      if (url) {
+        imgEl.src = url;
+        imgEl.onload = () => {
+          imgEl.style.opacity = '1';
+          shimmer?.remove();
+        };
+        imgEl.onerror = () => {
+          imgEl.parentElement.style.background = '#e8e5e0';
+          shimmer?.remove();
+        };
+      } else {
+        imgEl.parentElement.style.background = '#e8e5e0';
+        shimmer?.remove();
+      }
+    }
+  }));
+}
+
+function pick(side, label) {
+  picks.push(label);
+  current++;
+  if (current < QUESTIONS.length) {
+    showQuestion(current);
+  } else {
+    showFinal();
+  }
+}
+
+async function showFinal() {
+  switchScreen('screen-final');
+
+  // Progress to 100%
+  document.getElementById('progress-fill').style.width = '100%';
+
+  // Avatar from last pick's keyword
+  const lastQ = QUESTIONS[QUESTIONS.length - 1];
+  const lastPick = picks[picks.length - 1];
+  const avatarKeyword = "cute cartoon"
+  // const avatarUrl = await fetchUnsplashUrl(avatarKeyword);
+  // if (avatarUrl) document.getElementById('avatar-img').src = avatarUrl;
+
+  // Summary tags
+  const summary = document.getElementById('choices-summary');
+  summary.innerHTML = picks.map(p => `<span class="tag">${p}</span>`).join('');
+
+  // Date
+  document.getElementById('final-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function restart() {
+  switchScreen('screen-intro');
+}
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.animation = 'none';
+  });
+  const el = document.getElementById(id);
+  el.style.animation = '';
+  void el.offsetWidth;
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
